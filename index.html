@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>MAYA OS</title><link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#18304b,#070b14 60%);color:#effaff;font:16px system-ui,Arial}main{max-width:540px;margin:auto;padding:22px 16px;text-align:center}h1{letter-spacing:8px;color:#49eaff}.sub,.note,footer{color:#9db2c8;font-size:12px}.avatar{width:175px;height:175px;border:2px solid #49eaff;border-radius:50%;margin:28px auto;display:grid;place-items:center;font-size:75px;box-shadow:0 0 30px #16c9e966;background:#10243a}.status{color:#49eaff;min-height:26px;font-weight:700}.emotion{color:#ffc978;font-size:13px;margin:8px}.panel{background:#101a2b;border:1px solid #294762;border-radius:16px;padding:16px;margin:14px 0;text-align:left}.label{font-size:11px;color:#83a5bf;letter-spacing:1.5px;margin-bottom:8px}button,select{background:#122b43;color:white;border:1px solid #49dff4;border-radius:11px;padding:12px 15px;font-size:15px}button.primary{background:#087d9a;font-weight:bold}button:disabled{opacity:.4}select{width:100%}#transcript,#reply{min-height:44px;white-space:pre-wrap;line-height:1.5}.row{display:flex;gap:10px;justify-content:center}.note{line-height:1.5}.toggle{display:flex;gap:9px;align-items:center}
+</style></head><body><main>
+<h1>MAYA OS</h1><div class="sub">YOUR PERSONAL VOICE COMPANION</div><div class="avatar">👩🏻‍💻</div>
+<div class="status" id="status">READY — TAP START LISTENING</div><div class="emotion" id="emotion">Emotion: waiting</div>
+<div class="row"><button class="primary" id="start">▶ Start Listening</button><button id="stop" disabled>■ Stop</button></div>
+<section class="panel"><div class="label">LANGUAGE</div><select id="lang"><option value="mr-IN">मराठी</option><option value="hi-IN">हिंदी</option><option value="en-IN">English</option></select><div class="label" style="margin-top:15px">WHAT MAYA HEARD</div><div id="transcript">Say “Maya” or “Hey Maya” after starting.</div></section>
+<section class="panel"><div class="label">MAYA'S REPLY</div><div id="reply">नमस्कार! मला “Maya” किंवा “Hey Maya” म्हणा.</div></section>
+<section class="panel"><label class="toggle"><input id="restart" type="checkbox" checked> Keep listening after replies</label><p class="note">Keep this page open and active. Browser speech recognition needs compatible browser/device support and may require internet. It cannot reliably listen with screen locked or after the browser closes.</p></section>
+<footer>MAYA OS Web v1.0 • Emotion estimate is approximate, not a diagnosis.</footer>
+</main><script>
+const $=id=>document.getElementById(id), SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,active=false,speaking=false,armed=false,timer;
+const lang=()=> $('lang').value;
+function status(s){$('status').textContent=s}
+function buttons(){$('start').disabled=active;$('stop').disabled=!active}
+function voice(text,mood='calm'){
+ $('reply').textContent=text;
+ if(!('speechSynthesis'in window))return;
+ speaking=true;try{rec&&rec.stop()}catch(e){}speechSynthesis.cancel();
+ let u=new SpeechSynthesisUtterance(text);u.lang=lang();
+ let v={happy:[1.08,1.25],sad:[.84,.88],angry:[1.1,.94],calm:[.95,1.08]}[mood]||[.95,1.08];
+ u.rate=v[0];u.pitch=v[1];u.onend=()=>{speaking=false;if(active&&$('restart').checked)later(700)};u.onerror=()=>{speaking=false;if(active)later(1000)};speechSynthesis.speak(u);
+}
+function later(ms){clearTimeout(timer);timer=setTimeout(()=>{if(active&&!speaking)listen()},ms)}
+function listen(){
+ if(!active||speaking||!SR)return;
+ try{if(!rec)makeRec();rec.lang=lang();rec.start()}catch(e){}
+}
+function makeRec(){
+ rec=new SR();rec.lang=lang();rec.continuous=true;rec.interimResults=true;
+ rec.onstart=()=>status(armed?'MAYA IS LISTENING TO YOU':'Listening for MAYA / HEY MAYA');
+ rec.onerror=e=>{status('Speech error: '+e.error);if(['not-allowed','service-not-allowed'].includes(e.error)){active=false;buttons()}else if(active)later(1800)};
+ rec.onend=()=>{if(active&&!speaking)later(500)};
+ rec.onresult=e=>{let final='';let partial='';for(let i=e.resultIndex;i<e.results.length;i++){let s=e.results[i][0].transcript;if(e.results[i].isFinal)final+=s;else partial+=s}$('transcript').textContent=(final||partial).trim();if(final)handle(final.trim())};
+}
+function start(){if(!SR){status('Speech Recognition unsupported. Try current Chrome.');return}active=true;buttons();listen()}
+function stop(){active=false;armed=false;clearTimeout(timer);try{rec&&rec.stop()}catch(e){}speechSynthesis.cancel();speaking=false;status('Stopped');buttons()}
+function moodFromWords(s){s=s.toLowerCase();if(/छान|मस्त|आनंद|खुश|happy|great|awesome|वाह/.test(s))return'happy';if(/दुःखी|वाईट|एकटा|रड|sad|upset|lonely|निराश/.test(s))return'sad';if(/राग|चिड|संताप|angry|furious|annoyed|वैताग/.test(s))return'angry';return'calm'}
+function answer(s,m){
+ if(lang()==='mr-IN')return m==='sad'?'तुम्हाला असं वाटतंय हे ऐकून वाईट वाटलं. मी इथे आहे. काय झालं ते सांगाल का?':m==='angry'?'शांत होऊया. मी तुमचं म्हणणं ऐकते आहे. काय झालं ते सांगा.':m==='happy'?'वा! हे ऐकून खूप छान वाटलं. तुमचा आनंद असाच टिकून राहो!':'हो, मी ऐकते आहे. तुम्हाला कशात मदत करू?';
+ if(lang()==='hi-IN')return m==='sad'?'यह सुनकर दुख हुआ। मैं यहीं हूँ। क्या हुआ, बताना चाहेंगे?':m==='angry'?'चलो, पहले थोड़ा शांत होते हैं। मैं आपकी बात सुन रही हूँ।':'वाह! यह सुनकर बहुत अच्छा लगा!':'जी, मैं सुन रही हूँ। बताइए, कैसे मदद करूँ?';
+ return m==='sad'?'I am sorry you feel this way. I am here to listen.':m==='angry'?'Let us take a moment. I am listening.':m==='happy'?'That is wonderful! I am happy to hear that.':'Yes, I am listening. How can I help?';
+}
+function handle(s){
+ let t=s.toLowerCase().replace(/[.,!?]/g,' ').replace(/\s+/g,' ').trim();
+ let w=/(^|\s)(hey\s+)?maya(\s|$)/i;
+ if(!armed&&w.test(t)){armed=true;let rest=t.replace(w,' ').trim();status('MAYA ACTIVATED');voice(lang()==='mr-IN'?'हो, बोला. मी ऐकते आहे.':lang()==='hi-IN'?'जी, बताइए। मैं सुन रही हूँ।':'Yes, go ahead. I am listening.','happy');if(rest.length>3)later(900);else later(900);return}
+ if(armed){armed=false;let m=moodFromWords(s);$('emotion').textContent='Emotion estimate: '+m.toUpperCase();voice(answer(s,m),m)}
+}
+$('start').onclick=start;$('stop').onclick=stop;$('lang').onchange=()=>{if(active){try{rec&&rec.stop()}catch(e){}later(600)}};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
