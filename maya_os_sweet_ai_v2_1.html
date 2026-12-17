@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050b18">
+<title>MAYA OS v2.1 · Sweet AI</title>
+<style>
+:root{--bg:#050b18;--panel:#0b1730;--cyan:#55eaff;--purple:#9b7cff;--muted:#9fb2d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 20%,#142b50 0,#071326 38%,#030711 100%);color:#eef7ff;font-family:system-ui,Arial,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #24405c;background:#071326aa;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:800;letter-spacing:2px;color:var(--cyan);font-size:20px}.ver{font-size:11px;color:#a8bad3;border:1px solid #35516e;border-radius:20px;padding:5px 9px}
+main{max-width:760px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.status{display:flex;justify-content:center;align-items:center;gap:8px;color:#b9cce4;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#52f0b0;box-shadow:0 0 12px #52f0b0}
+.avatar-card{height:300px;position:relative;border:1px solid #254766;border-radius:24px;background:linear-gradient(160deg,#102847aa,#071326cc);overflow:hidden;box-shadow:0 15px 50px #0008}
+#avatar3d{width:100%;height:100%;display:block}.avatar-label{position:absolute;bottom:15px;left:0;right:0;text-align:center;pointer-events:none}.avatar-label strong{display:block;color:#d9faff;letter-spacing:3px}.avatar-label small{color:#8faecc}
+.ring{position:absolute;left:50%;top:47%;width:210px;height:210px;transform:translate(-50%,-50%);border:1px solid #55eaff55;border-radius:50%;box-shadow:0 0 35px #21bfe833,inset 0 0 35px #21bfe822;pointer-events:none;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.08);opacity:.5}}
+.panel{background:#09172cdd;border:1px solid #213c59;border-radius:18px;padding:14px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+button,select,input{font:inherit}button{border:1px solid #2c5272;background:#102642;color:#e9f8ff;border-radius:13px;padding:12px 9px;font-weight:650;cursor:pointer}
+button:active{transform:scale(.98)}button.primary{background:linear-gradient(120deg,#087eaa,#5642a8);border:0;box-shadow:0 5px 20px #168bba44}
+button.mic{background:linear-gradient(135deg,#087eaa,#2352a0);border:0}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}
+select,input{background:#071326;color:#eaf7ff;border:1px solid #2b4966;border-radius:11px;padding:11px;width:100%;outline:none}
+.chat{height:220px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:3px}
+.msg{padding:10px 12px;border-radius:14px;max-width:88%;font-size:14px;line-height:1.45;white-space:pre-wrap}.maya{align-self:flex-start;background:#102944;border:1px solid #25506d}.user{align-self:flex-end;background:#26316a;border:1px solid #4d5bb2}
+.small{font-size:11px;color:var(--muted);line-height:1.5}.section-title{font-size:13px;color:#9dc8e9;font-weight:700;letter-spacing:1px;margin-bottom:10px}
+footer{text-align:center;color:#7088a5;font-size:11px;padding:4px 0 18px}
+@media(max-width:380px){.avatar-card{height:260px}.controls{gap:6px}button{font-size:12px;padding:11px 5px}}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ MAYA OS</div><div class="ver">VERSION 2.1 · SWEET AI</div></header>
+<main>
+<div class="status"><span class="dot"></span><span id="state">SYSTEM ONLINE · GEMINI READY</span></div>
+<section class="avatar-card">
+ <canvas id="avatar3d"></canvas><div class="ring"></div>
+ <div class="avatar-label"><strong>MAYA</strong><small id="moodLabel">Your sweet personal AI companion</small></div>
+</section>
+<section class="panel">
+ <div class="section-title">VOICE & LANGUAGE</div>
+ <div class="row">
+  <select id="lang" aria-label="Language"><option value="mr-IN">मराठी</option><option value="hi-IN">हिंदी</option><option value="en-IN">English</option></select>
+  <button id="speakBtn" class="mic" style="white-space:nowrap">🎙 Speak</button>
+ </div>
+ <p class="small">Speak दाबून बोला. Browser microphone permission आवश्यक आहे. आवाजाची उपलब्धता Android मधील installed speech voices वर अवलंबून आहे.</p>
+</section>
+<section class="panel">
+ <div class="section-title">CONVERSATION</div>
+ <div id="chat" class="chat" aria-live="polite">
+  <div class="msg maya">नमस्कार संतोष! ❤️ मी MAYA आहे. आता माझे AI उत्तर, भावना आणि गोड आवाज सुरू करण्यासाठी तयार आहे. मला मराठी, हिंदी किंवा इंग्रजीमध्ये विचारा.</div>
+ </div>
+ <div class="row" style="margin-top:10px">
+  <input id="prompt" placeholder="Type your message..." autocomplete="off">
+  <button id="send" class="primary">Send ➤</button>
+ </div>
+ <div class="controls" style="margin-top:10px">
+  <button id="stop">■ Stop Voice</button><button id="clear">Clear Chat</button><button id="help">Help</button>
+ </div>
+</section>
+<section class="panel">
+ <div class="section-title">MAYA EMOTION ENGINE</div>
+ <div class="row" style="justify-content:space-between"><span>Current expression</span><strong id="emotion">🥰 Caring</strong></div>
+ <p class="small">MAYA संभाषणातील शब्द आणि AI उत्तरावरून Happy, Sad, Angry, Calm किंवा Caring शैली निवडते. ही सध्या text-based emotion estimation आहे; microphone मधील खऱ्या आवाजाच्या भावना मोजत नाही.</p>
+</section>
+<section class="panel">
+ <div class="section-title">SYSTEM MODULES</div>
+ <div class="row" style="justify-content:space-between"><span>3D Avatar Engine</span><span style="color:#62efbd">● Active</span></div>
+ <div class="row" style="justify-content:space-between"><span>Voice Engine</span><span style="color:#62efbd">● Sweet voice settings</span></div>
+ <div class="row" style="justify-content:space-between"><span>Neural Engine</span><span id="aiStatus" style="color:#ffd479">● Waiting for request</span></div>
+ <p class="small">AI उत्तर Cloudflare Worker मधून Gemini API कडे जातात. API key फक्त Cloudflare Worker Secret मध्ये ठेवा; HTML मध्ये कधीही टाकू नका.</p>
+</section>
+<footer>MAYA OS · Android Web Prototype · v2.1</footer>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#avatar3d');
+let renderer,scene,camera,group,eyes=[];
+try{
+ renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,0,6.2);
+ scene.add(new THREE.HemisphereLight(0xbdeeff,0x201044,2));
+ const key=new THREE.PointLight(0x54dfff,35);key.position.set(2,3,4);scene.add(key);
+ const fill=new THREE.PointLight(0x9165ff,22);fill.position.set(-3,-1,2);scene.add(fill);
+ group=new THREE.Group();scene.add(group);
+ const skin=new THREE.MeshStandardMaterial({color:0xb8d9e8,metalness:.25,roughness:.35});
+ const hairmat=new THREE.MeshStandardMaterial({color:0x101a35,metalness:.45,roughness:.28});
+ const glowmat=new THREE.MeshStandardMaterial({color:0x51eaff,emissive:0x087dba,emissiveIntensity:1.4,metalness:.2,roughness:.25});
+ const head=new THREE.Mesh(new THREE.SphereGeometry(1,48,48),skin);head.scale.set(.76,1.02,.62);head.position.y=.15;group.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(1.02,48,32,0,Math.PI*2,0,Math.PI*.58),hairmat);hair.scale.set(.79,1.06,.67);hair.position.set(0,.35,-.015);group.add(hair);
+ const fringe=new THREE.Mesh(new THREE.SphereGeometry(.48,32,24),hairmat);fringe.scale.set(1.3,.45,.8);fringe.position.set(0,.88,.36);group.add(fringe);
+ for(const x of [-.29,.29]){const e=new THREE.Mesh(new THREE.SphereGeometry(.105,24,24),glowmat);e.position.set(x,.25,.55);group.add(e);eyes.push(e);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.045,16,16),new THREE.MeshBasicMaterial({color:0xffffff}));pupil.position.set(x,.25,.64);group.add(pupil)}
+ const mouth=new THREE.Mesh(new THREE.BoxGeometry(.23,.025,.025),new THREE.MeshBasicMaterial({color:0x276b89}));mouth.position.set(0,-.25,.58);group.add(mouth);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.55,32),skin);neck.position.y=-.8;group.add(neck);
+ const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.8,32,24),new THREE.MeshStandardMaterial({color:0x142e50,metalness:.55,roughness:.3}));shoulders.scale.set(1.3,.5,.55);shoulders.position.y=-1.25;group.add(shoulders);
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(1.28,.012,8,100),glowmat);halo.position.z=-.2;halo.rotation.x=.25;group.add(halo);
+ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ window.addEventListener('resize',resize);resize();
+ function animate(t){requestAnimationFrame(animate);if(group){group.rotation.y=Math.sin(t*.0006)*.13;group.position.y=Math.sin(t*.0012)*.035}eyes.forEach(e=>e.material.emissiveIntensity=1.1+Math.sin(t*.003)*.4);renderer.render(scene,camera)}
+ requestAnimationFrame(animate);
+}catch(e){document.querySelector('#state').textContent='3D MODULE NEEDS INTERNET / WEBGL'}
+</script>
+<script>
+const WORKER_URL='https://maya-os.rasantosh222.workers.dev/';
+const chat=document.getElementById('chat'),input=document.getElementById('prompt'),lang=document.getElementById('lang'),state=document.getElementById('state');
+const emotionEl=document.getElementById('emotion'),moodLabel=document.getElementById('moodLabel'),aiStatus=document.getElementById('aiStatus');
+let currentRecognition=null,requestBusy=false;
+
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function setEmotion(mood){
+ const moods={happy:['😊 Happy','MAYA is smiling'],sad:['😢 Gentle','MAYA is being gentle'],angry:['😠 Serious','MAYA is focused'],calm:['😌 Calm','MAYA is calm'],caring:['🥰 Caring','Your sweet MAYA']};
+ const m=moods[mood]||moods.caring;emotionEl.textContent=m[0];moodLabel.textContent=m[1];
+}
+function detectEmotion(text){
+ const s=String(text||'').toLowerCase();
+ if(/राग|गुस्सा|angry|hate|चिडलो|चिडली|संताप/.test(s))return 'angry';
+ if(/दुःख|दुखी|वाईट वाट|रड|sad|lonely|एकटा|एकटी|उदास|परेशान/.test(s))return 'sad';
+ if(/आनंद|छान|मस्त|खुश|खुशी|happy|great|awesome|वा!|धन्यवाद|thank you/.test(s))return 'happy';
+ if(/शांत|calm|ठीक आहे|ठिक आहे|बरं|बरंय/.test(s))return 'calm';
+ return 'caring';
+}
+function getSweetVoice(locale){
+ const voices=window.speechSynthesis.getVoices()||[];
+ const langCode=locale.slice(0,2).toLowerCase();
+ const matching=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(langCode));
+ // Prefer voices whose names commonly indicate a natural/female voice; actual gender depends on device voice data.
+ const preferred=matching.find(v=>/female|woman|zira|samantha|heera|google.*(marathi|hindi|english)|priya|neerja/i.test(v.name));
+ return preferred||matching.find(v=>/google/i.test(v.name))||matching[0]||null;
+}
+function speak(text,mood='caring'){
+ if(!('speechSynthesis' in window))return;
+ window.speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.lang=lang.value;
+ const settings={happy:{rate:.94,pitch:1.18},sad:{rate:.86,pitch:1.02},angry:{rate:.96,pitch:.94},calm:{rate:.88,pitch:1.08},caring:{rate:.90,pitch:1.16}};
+ const cfg=settings[mood]||settings.caring;u.rate=cfg.rate;u.pitch=cfg.pitch;u.volume=1;
+ const voice=getSweetVoice(lang.value);if(voice)u.voice=voice;
+ window.speechSynthesis.speak(u);
+}
+async function askMaya(message){
+ const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,language:lang.value})});
+ let data={};try{data=await response.json()}catch(e){}
+ if(!response.ok)throw new Error(data.error||('Worker error '+response.status));
+ if(!data.reply)throw new Error('Worker कडून reply मिळाला नाही.');
+ return data.reply;
+}
+async function send(text){
+ const q=(text??input.value).trim();if(!q||requestBusy)return;
+ add(q,'user');input.value='';requestBusy=true;state.textContent='MAYA IS THINKING · GEMINI AI';aiStatus.textContent='● Connecting to Gemini';aiStatus.style.color='#ffd479';
+ const userMood=detectEmotion(q);setEmotion(userMood);
+ try{
+  const answer=await askMaya(q);
+  const answerMood=detectEmotion(answer);
+  const mood=(userMood==='sad'||userMood==='angry')?userMood:answerMood;
+  setEmotion(mood);add(answer,'maya');speak(answer,mood);
+  state.textContent='SYSTEM ONLINE · GEMINI AI';aiStatus.textContent='● Connected';aiStatus.style.color='#62efbd';
+ }catch(err){
+  const msg='माफ करा, सध्या AI शी संपर्क होत नाही. '+err.message+' Worker URL, Deploy आणि GEMINI_API_KEY Secret तपासा.';
+  add(msg,'maya');speak(msg,'calm');state.textContent='AI CONNECTION ERROR';aiStatus.textContent='● Connection error';aiStatus.style.color='#ff9b9b';
+ }finally{requestBusy=false}
+}
+document.getElementById('send').onclick=()=>send();
+input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.getElementById('stop').onclick=()=>{speechSynthesis.cancel();if(currentRecognition){try{currentRecognition.stop()}catch(e){}currentRecognition=null}state.textContent='VOICE STOPPED'};
+document.getElementById('clear').onclick=()=>{chat.innerHTML='';speechSynthesis.cancel();add('नमस्कार! मी MAYA आहे. ❤️','maya')};
+document.getElementById('help').onclick=()=>{const t='Speak बटण दाबून बोला किंवा खाली मेसेज टाइप करा. भाषा निवडा. MAYA चे AI उत्तर Gemini मधून येते. आवाज बंद करण्यासाठी Stop Voice दाबा.';add(t,'maya');speak(t,'caring')};
+document.getElementById('speakBtn').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){add('या browser मध्ये Speech Recognition उपलब्ध नाही. Chrome मध्ये तपासा किंवा मेसेज टाइप करा.','maya');return}
+ if(currentRecognition){try{currentRecognition.stop()}catch(e){}}
+ const r=new SR();currentRecognition=r;r.lang=lang.value;r.interimResults=false;r.maxAlternatives=1;
+ state.textContent='LISTENING…';
+ r.onresult=e=>{const t=e.results[0][0].transcript;send(t)};
+ r.onerror=e=>{state.textContent='MICROPHONE ERROR';add('Microphone error: '+e.error+'. Chrome microphone permission आणि internet तपासा.','maya')};
+ r.onend=()=>{if(currentRecognition===r)currentRecognition=null;if(state.textContent==='LISTENING…')state.textContent='SYSTEM ONLINE · GEMINI AI'};
+ try{r.start()}catch(e){currentRecognition=null;add('Voice input सुरू झाले नाही. पुन्हा प्रयत्न करा.','maya')}
+};
+if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();speechSynthesis.getVoices()}
+</script>
+</body>
+</html>
